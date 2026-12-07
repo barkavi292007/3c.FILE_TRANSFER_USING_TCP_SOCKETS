@@ -11,52 +11,76 @@ To write a python program for creating File Transfer using TCP Sockets Links
 SERVER:
 ```
 import socket
+import os
+
 port = 60000
 s = socket.socket()
-host = socket.gethostname()
+host = '127.0.0.1'
+
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 s.bind((host, port))
+
+print('Server started on host:', host)
 s.listen(5)
+
+print('Waiting for connection...')
+
 while True:
     conn, addr = s.accept()
+
+    print('Connected to:', addr)
+
     data = conn.recv(1024)
-    print('Server received', repr(data))
-    filename='mytext.txt'
-    f = open(filename,'rb')
-    l = f.read(1024)
-    while (l):
-        conn.send(l)
-        print('Sent ',repr(l))
+    print('Server received:', repr(data))
+
+    filename = os.path.join(os.path.dirname(__file__), 'mytext.txt')
+
+    with open(filename, 'rb') as f:
         l = f.read(1024)
-    f.close()
+
+        while l:
+            conn.sendall(l)
+            print('Sent:', repr(l))
+            l = f.read(1024)
+
     print('Done sending')
-    conn.send('Thank you for connecting'.encode())
+
+    conn.shutdown(socket.SHUT_WR)
     conn.close()
 ```
 CLIENT:
 ```
 import socket
-port = 60000
+
 s = socket.socket()
-host = socket.gethostname()
-s.bind((host, port))
-s.listen(5)
-while True:
-    conn, addr = s.accept()
-    data = conn.recv(1024)
-    print('Server received', repr(data))
-    filename='mytext.txt'
-    f = open(filename,'rb')
-    l = f.read(1024)
-    while (l):
-        conn.send(l)
-        print('Sent ',repr(l))
-        l = f.read(1024)
-    f.close()
-    print('Done sending')
-    conn.send('Thank you for connecting'.encode())
-    conn.close()
+
+host = '127.0.0.1'
+port = 60000
+
+s.connect((host, port))
+
+s.send("Hello server!".encode())
+
+with open('received_file', 'wb') as f:
+    while True:
+        print('Receiving data...')
+
+        data = s.recv(1024)
+
+        if not data:
+            break
+
+        print('data=', data)
+        f.write(data)
+
+print('Successfully get the file')
+
+s.close()
+
+print('Connection closed')
 ```
 ## OUPUT:
+<img width="1641" height="227" alt="image" src="https://github.com/user-attachments/assets/a678906d-ceb8-4a48-b157-a08034ad7aeb" />
 
 ## RESULT:
 Thus, the python program for creating File Transfer using TCP Sockets Links was 
